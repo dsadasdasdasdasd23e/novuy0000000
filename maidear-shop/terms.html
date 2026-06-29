@@ -1,0 +1,74 @@
+<!DOCTYPE html><html lang="ru"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0a0a0a">
+<title>Пользовательское соглашение — MaidearShop</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,'Inter',system-ui,sans-serif;
+    background:#0a0a0a;color:#e8e8e8;line-height:1.65;
+    max-width:760px;margin:0 auto;padding:28px 20px 60px;font-size:15px}
+  .back{display:inline-flex;align-items:center;gap:6px;color:#7ee787;
+    text-decoration:none;font-size:14px;margin-bottom:24px}
+  h1{font-size:24px;font-weight:800;letter-spacing:-0.02em;margin-bottom:6px}
+  .upd{color:#6b6b6b;font-size:13px;margin-bottom:26px}
+  h2{font-size:17px;font-weight:700;margin:26px 0 8px;color:#fff}
+  p{margin:7px 0;color:#bfbfbf}
+  ul{margin:7px 0 7px 20px;color:#bfbfbf}
+  li{margin:4px 0}
+  a{color:#7ee787}
+  .box{background:#141414;border:1px solid #262626;border-radius:12px;padding:16px;margin-top:14px}
+</style></head><body>
+<a class="back" href="/">← На главную</a>
+<h1>Пользовательское соглашение</h1>
+<div class="upd">Действует с 19.05.2026</div>
+
+<p>Используя сервис «MaidearShop» (Telegram Mini App <a href="https://t.me/maidear_bot">@maidear_bot</a>, сайт maidear.shop), вы принимаете условия настоящего соглашения. Оплата заказа означает полное согласие с ним.</p>
+
+<h2>1. Предмет</h2>
+<p>1.1. Сервис предоставляет услугу пополнения внутриигровых ценностей (гемы, пропуска, акции) в Brawl Stars, Clash of Clans, Clash Royale, а также приобретение Telegram Stars.</p>
+<p>1.2. Сервис не является официальным представителем Supercell Oy или Telegram. Все товарные знаки принадлежат их правообладателям.</p>
+
+<h2>2. Оформление и оплата</h2>
+<ul>
+  <li>пользователь выбирает товар, указывает данные для зачисления и оплачивает заказ;</li>
+  <li>оплата производится через подключённого платёжного провайдера (СБП);</li>
+  <li>цены указаны в рублях и могут меняться до момента оплаты;</li>
+  <li>после оплаты заказ поступает в обработку.</li>
+</ul>
+
+<h2>3. Сроки выполнения</h2>
+<p>Стандартный срок зачисления — от 5 минут до 24 часов в зависимости от типа товара и игры. В редких случаях (технические работы на стороне игры) срок может увеличиваться.</p>
+
+<h2>4. Обязанности пользователя</h2>
+<ul>
+  <li>предоставлять корректные данные (игровой ID, e-mail, @username получателя);</li>
+  <li>не использовать сервис для мошенничества и противоправных действий;</li>
+  <li>самостоятельно нести ответственность за правильность введённых реквизитов.</li>
+</ul>
+<p>Сервис не несёт ответственности за неверно указанные пользователем данные.</p>
+
+<h2>5. Возврат средств</h2>
+<ul>
+  <li>если заказ не был выполнен по вине сервиса — производится полный возврат;</li>
+  <li>возврат уже зачисленных цифровых ценностей невозможен в силу их природы;</li>
+  <li>для возврата свяжитесь с поддержкой с указанием номера заказа.</li>
+</ul>
+
+<h2>6. Ограничение ответственности</h2>
+<p>Сервис не отвечает за блокировку игрового аккаунта со стороны издателя игры, если она вызвана действиями пользователя или политикой издателя. Услуга оказывается «как есть».</p>
+
+<h2>7. Заключительные положения</h2>
+<p>Сервис вправе изменять условия соглашения и ассортимент. Актуальная версия размещается по этому адресу. Споры решаются путём переговоров через поддержку.</p>
+
+<div class="box">
+  <b>Поддержка и обратная связь</b>
+  <p id="supportContact">указана в приложении</p>
+</div>
+
+<script>
+fetch('/api/support-contact').then(r=>r.json()).then(d=>{
+  if(d&&d.contact){document.getElementById('supportContact').textContent=d.contact;}
+}).catch(()=>{});
+</script>
+</body></html>

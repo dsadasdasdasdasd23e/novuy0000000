@@ -1,0 +1,15 @@
+[Unit]
+Description=MaiDear Worker
+After=network.target maidear-shop.service
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/root/maidear-shop
+EnvironmentFile=/root/maidear-shop/.env
+ExecStart=/root/maidear-shop/venv/bin/python3 /root/maidear-shop/worker.py
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

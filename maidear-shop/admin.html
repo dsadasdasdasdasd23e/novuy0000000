@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MaidearShop — Admin</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#0f0f0f;color:#e8e8e8;min-height:100vh}
+:root{--orange:#ff6a00;--orange2:#ff8c00;--bg:#0f0f0f;--bg2:#1a1a1a;--bg3:#242424;--border:#333;--text:#e8e8e8;--muted:#888;--red:#e74c3c;--green:#2ecc71;--blue:#3498db}
+
+/* LOGIN */
+#login-screen{display:flex;align-items:center;justify-content:center;min-height:100vh;background:#0f0f0f}
+.login-box{background:#1a1a1a;border:1px solid #333;border-radius:16px;padding:40px;width:360px;text-align:center}
+.login-logo{font-size:48px;margin-bottom:16px}
+.login-title{font-size:22px;font-weight:700;color:#ff6a00;margin-bottom:8px}
+.login-sub{color:#888;font-size:14px;margin-bottom:32px}
+.login-input{width:100%;background:#242424;border:1px solid #333;border-radius:10px;padding:12px 16px;color:#e8e8e8;font-size:15px;outline:none;margin-bottom:12px}
+.login-input:focus{border-color:#ff6a00}
+.login-btn{width:100%;background:linear-gradient(135deg,#ff6a00,#ff8c00);border:none;border-radius:10px;padding:13px;color:#fff;font-size:15px;font-weight:600;cursor:pointer}
+.login-btn:hover{opacity:.9}
+.login-err{color:#e74c3c;font-size:13px;margin-top:8px;display:none}
+
+/* LAYOUT */
+#app{display:none}
+.sidebar{position:fixed;top:0;left:0;width:220px;height:100vh;background:#1a1a1a;border-right:1px solid #333;padding:20px 0;z-index:100}
+.sidebar-logo{padding:0 20px 20px;border-bottom:1px solid #333;margin-bottom:12px}
+.sidebar-logo-text{font-size:18px;font-weight:700;color:#ff6a00}
+.sidebar-logo-sub{font-size:11px;color:#888;margin-top:2px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 20px;cursor:pointer;color:#888;font-size:14px;transition:.15s;border-left:3px solid transparent}
+.nav-item:hover{color:#e8e8e8;background:#242424}
+.nav-item.active{color:#ff6a00;background:#242424;border-left-color:#ff6a00}
+.nav-icon{font-size:16px;width:20px;text-align:center}
+.main{margin-left:220px;padding:24px;min-height:100vh}
+
+/* HEADER */
+.page-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px}
+.page-title{font-size:20px;font-weight:700}
+.page-sub{color:#888;font-size:13px;margin-top:2px}
+
+/* TABS */
+.tabs{display:flex;gap:4px;background:#1a1a1a;border:1px solid #333;border-radius:10px;padding:4px;margin-bottom:20px;width:fit-content}
+.tab{padding:7px 16px;border-radius:7px;font-size:13px;cursor:pointer;color:#888;transition:.15s}
+.tab.active{background:#ff6a00;color:#fff;font-weight:600}
+
+/* CARDS */
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:24px}
+.stat-card{background:#1a1a1a;border:1px solid #333;border-radius:12px;padding:16px}
+.stat-label{font-size:12px;color:#888;margin-bottom:6px}
+.stat-value{font-size:24px;font-weight:700}
+.stat-value.orange{color:#ff6a00}
+.stat-value.green{color:#2ecc71}
+.stat-value.blue{color:#3498db}
+.stat-value.red{color:#e74c3c}
+
+/* TABLE */
+.table-wrap{background:#1a1a1a;border:1px solid #333;border-radius:12px;overflow:hidden}
+.table-head{display:flex;align-items:center;padding:12px 16px;border-bottom:1px solid #333;gap:8px}
+.table-search{flex:1;background:#242424;border:1px solid #333;border-radius:8px;padding:8px 12px;color:#e8e8e8;font-size:13px;outline:none}
+.table-search:focus{border-color:#ff6a00}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{background:#242424;padding:10px 14px;text-align:left;color:#888;font-weight:500;font-size:12px;border-bottom:1px solid #333}
+td{padding:10px 14px;border-bottom:1px solid #222;vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#1e1e1e}
+
+/* BADGES */
+.badge{display:inline-block;padding:3px 8px;border-radius:6px;font-size:11px;font-weight:600}
+.badge-new{background:#1a3a5c;color:#5dade2}
+.badge-notified{background:#1a3a2a;color:#58d68d}
+.badge-done{background:#1a3a1a;color:#2ecc71}
+.badge-cancelled{background:#3a1a1a;color:#e74c3c}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;border:none;transition:.15s}
+.btn-primary{background:#ff6a00;color:#fff}
+.btn-primary:hover{background:#ff8c00}
+.btn-danger{background:#3a1a1a;color:#e74c3c;border:1px solid #5a2a2a}
+.btn-danger:hover{background:#4a1a1a}
+.btn-sm{padding:5px 10px;font-size:12px}
+.btn-ghost{background:transparent;color:#888;border:1px solid #333}
+.btn-ghost:hover{color:#e8e8e8;border-color:#555}
+.btn-success{background:#1a3a2a;color:#2ecc71;border:1px solid #2a5a3a}
+.btn-success:hover{background:#1e4a30}
+
+/* TOGGLE */
+.toggle-row{display:flex;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid #222}
+.toggle-row:last-child{border-bottom:none}
+.toggle-label{font-size:14px;font-weight:500}
+.toggle-sub{font-size:12px;color:#888;margin-top:2px}
+.toggle{position:relative;width:44px;height:24px;flex-shrink:0}
+.toggle input{opacity:0;width:0;height:0}
+.toggle-slider{position:absolute;inset:0;background:#333;border-radius:12px;cursor:pointer;transition:.2s}
+.toggle-slider:before{content:'';position:absolute;width:18px;height:18px;left:3px;top:3px;background:#888;border-radius:50%;transition:.2s}
+input:checked+.toggle-slider{background:#ff6a00}
+input:checked+.toggle-slider:before{transform:translateX(20px);background:#fff}
+
+/* PRODUCT EDIT */
+.product-row{display:flex;align-items:center;gap:12px;padding:10px 14px;border-bottom:1px solid #222}
+.product-row:last-child{border-bottom:none}
+.product-name{flex:1;font-size:13px}
+.product-cat{font-size:11px;color:#888;margin-top:2px}
+.price-input{background:#242424;border:1px solid #333;border-radius:7px;padding:6px 10px;color:#e8e8e8;font-size:13px;width:90px;outline:none;text-align:right}
+.price-input:focus{border-color:#ff6a00}
+
+/* MODAL */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:200;display:none;align-items:center;justify-content:center}
+.modal-bg.open{display:flex}
+.modal{background:#1a1a1a;border:1px solid #333;border-radius:16px;padding:24px;width:480px;max-width:95vw}
+.modal-title{font-size:16px;font-weight:700;margin-bottom:16px}
+.modal-field{margin-bottom:14px}
+.modal-label{font-size:12px;color:#888;margin-bottom:6px}
+.modal-input{width:100%;background:#242424;border:1px solid #333;border-radius:8px;padding:9px 12px;color:#e8e8e8;font-size:13px;outline:none}
+.modal-input:focus{border-color:#ff6a00}
+.modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:20px}
+
+/* SECTION */
+.section{background:#1a1a1a;border:1px solid #333;border-radius:12px;padding:20px;margin-bottom:16px}
+.section-title{font-size:14px;font-weight:600;margin-bottom:16px;color:#ff6a00}
+
+/* TOAST */
+#toast{position:fixed;bottom:24px;right:24px;background:#1a1a1a;border:1px solid #333;border-radius:10px;padding:12px 18px;font-size:13px;z-index:999;display:none;gap:8px;align-items:center}
+#toast.show{display:flex}
+#toast.success{border-color:#2ecc71;color:#2ecc71}
+#toast.error{border-color:#e74c3c;color:#e74c3c}
+
+.empty{text-align:center;padding:40px;color:#555;font-size:13px}
+.spinner{display:inline-block;width:16px;height:16px;border:2px solid #333;border-top-color:#ff6a00;border-radius:50%;animation:spin .6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+  #snow-intensity::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 16px; height: 16px;
+    border-radius: 50%;
+    background: #a78bfa;
+    cursor: pointer;
+    box-shadow: 0 0 6px rgba(167,139,250,0.6);
+  }
+  #snow-intensity::-moz-range-thumb {
+    width: 16px; height: 16px;
+    border-radius: 50%;
+    background: #a78bfa;
+    cursor: pointer;
+    border: none;
+    box-shadow: 0 0 6px rgba(167,139,250,0.6);
+  }
+
+
+/* ===== mobile ===== */
+.mobile-bar { display: none; }
+.sidebar-backdrop { display: none; }
+
+@media (max-width: 860px) {
+  .mobile-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    position: sticky; top: 0; z-index: 90;
+    background: #1a1a1a; border-bottom: 1px solid #333;
+    padding: 10px 14px;
+  }
+  .mobile-bar .burger {
+    width: 38px; height: 38px; border-radius: 8px;
+    background: transparent; border: 1px solid #333; color: #e8e8e8;
+    font-size: 20px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .mobile-bar .title {
+    font-size: 15px; font-weight: 700; color: #ff6a00;
+  }
+  .mobile-bar .spacer { width: 38px; }
+
+  .sidebar {
+    transform: translateX(-100%); transition: transform .25s ease;
+    width: 260px;
+  }
+  .sidebar.open { transform: translateX(0); }
+  .sidebar-backdrop {
+    display: block; position: fixed; inset: 0; z-index: 99;
+    background: rgba(0,0,0,0.6); opacity: 0; pointer-events: none;
+    transition: opacity .2s;
+  }
+  .sidebar-backdrop.open { opacity: 1; pointer-events: auto; }
+
+  .main { margin-left: 0; padding: 14px; }
+
+  .page-header {
+    flex-direction: column; align-items: flex-start; gap: 10px;
+    margin-bottom: 16px;
+  }
+  .page-header > div:last-child { width: 100%; display: flex; gap: 8px; flex-wrap: wrap; }
+
+  .tabs { width: 100%; overflow-x: auto; white-space: nowrap; }
+  .tab { flex-shrink: 0; }
+
+  .stats-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 16px; }
+  .stat-value { font-size: 18px; }
+  .stat-card { padding: 12px; }
+
+  table { font-size: 12px; }
+  table th, table td { padding: 8px 6px !important; }
+
+  .modal { padding: 18px; width: calc(100vw - 24px); max-height: 90vh; overflow-y: auto; }
+  .modal-input { font-size: 14px; }
+
+  /* chats page fullscreen on mobile */
+  #page-chats {
+    left: 0 !important; padding: 12px !important;
+  }
+  #page-chats > div[style*="display:flex"] {
+    flex-direction: column !important; gap: 8px !important;
+  }
+  #chatsList {
+    width: 100% !important; min-width: 0 !important;
+    max-height: 35vh;
+  }
+  #chatWindow { flex: 1; min-height: 0; }
+
+  /* card-mode for orders/products tables */
+  .mobile-cards table, .mobile-cards thead { display: none; }
+  .mobile-cards tbody, .mobile-cards tr, .mobile-cards td { display: block; width: 100%; }
+  .mobile-cards tr {
+    background: #1a1a1a; border: 1px solid #333; border-radius: 10px;
+    padding: 10px; margin-bottom: 8px;
+  }
+}
+
+@media (max-width: 480px) {
+  .stats-grid { grid-template-columns: repeat(2, 1fr); }
+  .login-box { width: calc(100vw - 32px); padding: 28px 20px; }
+  .page-title { font-size: 17px; }
+}
+
+</style>
+</head>
+<body>
+
+<div id="login-screen">
+  <div class="login-box">
+    <div class="login-logo">💎</div>
+    <div class="login-title">MaidearShop Admin</div>
+    <div class="login-sub">Введите пароль для входа</div>
+    <input class="login-input" type="password" id="login-pass" placeholder="Пароль" onkeydown="if(event.key==='Enter')doLogin()">
+    <button class="login-btn" onclick="doLogin()">Войти</button>
+    <div class="login-err" id="login-err">Неверный пароль</div>
+  </div>
+</div>
+
+<div id="app">
+  <div class="mobile-bar">
+    <button class="burger" onclick="toggleSidebar()" aria-label="меню">☰</button>
+    <div class="title">💎 MaidearShop</div>
+    <div class="spacer"></div>
+  </div>
+  <div class="sidebar-backdrop" onclick="toggleSidebar(false)"></div>
+  <div class="sidebar">
+    <div class="sidebar-logo">
+      <div class="sidebar-logo-text">💎 MaidearShop</div>
+      <div class="sidebar-logo-sub">Admin Panel</div>
+    </div>
+    <div class="nav-item active" onclick="showPage('orders')" id="nav-orders">
+      <span class="nav-icon">📋</span> Заказы
+    </div>
+    <div class="nav-item" onclick="showPage('products')" id="nav-products">
+      <span class="nav-icon">💎</span> Товары
+    </div>
+    <div class="nav-item" onclick="showPage('settings')" id="nav-settings">
+      <span class="nav-icon">⚙️</span> Настройки
+    </div>
+    <div class="nav-item" onclick="showPage('notifications')" id="nav-notifications">
+      <span class="nav-icon">🔔</span> Уведомления
+    </div>
+    <div class="nav-item" onclick="showPage('banned')" id="nav-banned">
+      <span class="nav-icon">🚫</span> ЧС
+    </div>
+    <div class="nav-item" onclick="showPage('chats')" id="nav-chats">
+      <span class="nav-icon">💬</span> Чаты <span id="chatsUnreadBadge" style="display:none;background:#ff6a00;color:#fff;font-size:10px;font-weight:900;border-radius:8px;padding:1px 6px;margin-left:4px">0</span>
+    </div>
+  </div>
+
+  <div class="main">
+
+    <!-- ORDERS -->
+    <div id="page-orders">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Заказы</div>
+          <div class="page-sub" id="orders-sub">Загрузка...</div>
+        </div>
+        <button class="btn btn-ghost" onclick="loadOrders()">↻ Обновить</button>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-label">Всего</div><div class="stat-value orange" id="stat-total">—</div></div>
+        <div class="stat-card"><div class="stat-label">Новые</div><div class="stat-value blue" id="stat-new">—</div></div>
+        <div class="stat-card"><div class="stat-label">Выполнено</div><div class="stat-value green" id="stat-done">—</div></div>
+        <div class="stat-card"><div class="stat-label">Отменено</div><div class="stat-value red" id="stat-cancelled">—</div></div>
+      </div>
+      <div class="tabs">
+        <div class="tab active" onclick="filterOrders('all',this)">Все</div>
+        <div class="tab" onclick="filterOrders('new',this)">Новые</div>
+        <div class="tab" onclick="filterOrders('notified_admin',this)">В работе</div>
+        <div class="tab" onclick="filterOrders('done',this)">Выполнено</div>
+        <div class="tab" onclick="filterOrders('cancelled',this)">Отменено</div>
+      </div>
+      <div class="table-wrap">
+        <div class="table-head">
+          <input class="table-search" placeholder="Поиск по коду, username, почте..." oninput="searchOrders(this.value)" id="order-search">
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Код</th>
+              <th>Время</th>
+              <th>Пользователь</th>
+              <th>Почта / ID</th>
+              <th>Сумма</th>
+              <th>Статус</th>
+              <th>Действия</th>
+            </tr>
+          </thead>
+          <tbody id="orders-tbody"><tr><td colspan="7" class="empty">Загрузка...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- PRODUCTS -->
+    <div id="page-products" style="display:none">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Товары и цены</div>
+          <div class="page-sub">Редактирование цен прямо в таблице</div>
+        </div>
+        <button class="btn btn-ghost" onclick="loadProducts()">↻ Обновить</button>
+      </div>
+      <div id="products-container"></div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div id="page-settings" style="display:none">
+      <div class="page-header">
+        <div class="page-title">Настройки магазина</div>
+      </div>
+      <div class="section">
+        <div class="section-title">Режим работы</div>
+        <div class="toggle-row">
+          <div><div class="toggle-label">Технический перерыв</div><div class="toggle-sub">Магазин недоступен для пользователей</div></div>
+          <label class="toggle"><input type="checkbox" id="toggle-maintenance" onchange="saveMaintenance(this.checked)"><span class="toggle-slider"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div><div class="toggle-label">Снег ❄️</div><div class="toggle-sub">Анимация снегопада в магазине</div></div>
+          <div style="display:flex;align-items:center;gap:12px;width:100%">
+  <span style="font-size:11px;opacity:0.5;min-width:20px">0</span>
+  <div style="position:relative;flex:1;height:20px;display:flex;align-items:center">
+    <input type="range" id="snow-intensity" min="0" max="100" value="0"
+      oninput="updateSnowLabel(this.value)"
+      onchange="saveSnow(this.value)"
+      style="width:100%;height:3px;-webkit-appearance:none;appearance:none;background:linear-gradient(to right,#a78bfa 0%,#a78bfa calc(var(--val,0)*1%),rgba(255,255,255,0.15) calc(var(--val,0)*1%),rgba(255,255,255,0.15) 100%);border-radius:2px;outline:none;cursor:pointer">
+  </div>
+  <span style="font-size:11px;opacity:0.5;min-width:20px">100</span>
+  <span id="snow-val" style="font-size:13px;font-weight:600;min-width:36px;text-align:right;color:#a78bfa">0</span>
+</div>
+        </div>
+        <div class="toggle-row">
+          <div><div class="toggle-label">🚀 Coming Soon</div><div class="toggle-sub">Показывать страницу "Скоро открытие" вместо магазина</div></div>
+          <label class="toggle"><input type="checkbox" id="toggle-coming-soon" onchange="saveComingSoon(this.checked)"><span class="toggle-slider"></span></label>
+        </div>
+      </div>
+      <div class="section">
+        <div class="section-title">Баннер</div>
+        <div style="display:flex;gap:10px;align-items:flex-start">
+          <input class="modal-input" id="banner-text" placeholder="Текст баннера (пусто — убрать)" style="flex:1">
+          <button class="btn btn-primary" onclick="saveBanner()">Сохранить</button>
+          <button class="btn btn-ghost" onclick="document.getElementById('banner-text').value='';saveBanner()">Убрать</button>
+        </div>
+        <div style="font-size:12px;color:#888;margin-top:8px" id="banner-current">Текущий баннер: загрузка...</div>
+      </div>
+    </div>
+
+    <!-- NOTIFICATIONS -->
+    <div id="page-notifications" style="display:none">
+      <div class="page-header">
+        <div class="page-title">Уведомления</div>
+      </div>
+      <div class="section">
+        <div class="section-title">Уведомлять администратора</div>
+        <div class="toggle-row">
+          <div><div class="toggle-label">Новый заказ</div><div class="toggle-sub">Уведомление при создании заказа</div></div>
+          <label class="toggle"><input type="checkbox" id="notif-new" onchange="saveNotifications()"><span class="toggle-slider"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div><div class="toggle-label">Заказ выполнен</div><div class="toggle-sub">Уведомление при смене статуса на выполнен</div></div>
+          <label class="toggle"><input type="checkbox" id="notif-done" onchange="saveNotifications()"><span class="toggle-slider"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div><div class="toggle-label">Заказ отменён</div><div class="toggle-sub">Уведомление при отмене заказа</div></div>
+          <label class="toggle"><input type="checkbox" id="notif-cancelled" onchange="saveNotifications()"><span class="toggle-slider"></span></label>
+        </div>
+      </div>
+    </div>
+
+    <!-- BANNED -->
+    <div id="page-banned" style="display:none">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Чёрный список</div>
+          <div class="page-sub" id="banned-sub">Загрузка...</div>
+        </div>
+        <button class="btn btn-primary" onclick="openBanModal()">+ Заблокировать</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>TG ID</th><th>Причина</th><th>Дата</th><th>Действия</th></tr>
+          </thead>
+          <tbody id="banned-tbody"><tr><td colspan="4" class="empty">Загрузка...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- MODAL ORDER -->
+<div class="modal-bg" id="modal-order">
+  <div class="modal">
+    <div class="modal-title" id="modal-order-title">Заказ</div>
+    <div id="modal-order-content"></div>
+    <div class="modal-actions">
+      <button class="btn btn-success" id="modal-btn-done" onclick="modalOrderDone()">✅ Выполнен</button>
+      <button class="btn btn-danger" id="modal-btn-cancel" onclick="modalOrderCancel()">❌ Отменить</button>
+      <button class="btn btn-danger" id="modal-btn-ban" onclick="modalOrderBan()">🚫 Забанить</button>
+      <button class="btn btn-ghost" onclick="closeModal('modal-order')">Закрыть</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL BAN -->
+<div class="modal-bg" id="modal-ban">
+  <div class="modal">
+    <div class="modal-title">Заблокировать пользователя</div>
+    <div class="modal-field">
+      <div class="modal-label">Telegram ID</div>
+      <input class="modal-input" id="ban-tgid" placeholder="123456789" type="number">
+    </div>
+    <div class="modal-field">
+      <div class="modal-label">Причина (необязательно)</div>
+      <input class="modal-input" id="ban-reason" placeholder="Причина блокировки">
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-danger" onclick="doBan()">Заблокировать</button>
+      <button class="btn btn-ghost" onclick="closeModal('modal-ban')">Отмена</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+const API = '';
+let API_KEY = '';
+let allOrders = [];
+let currentFilter = 'all';
+let currentOrderCode = null;
+let currentOrderTgId = null;
+
+function doLogin() {
+  const pass = document.getElementById('login-pass').value.trim();
+  if (!pass) return;
+  API_KEY = btoa(pass);
+  fetch(API + '/api/orders', {headers:{'x-api-key': pass}})
+    .then(r => {
+      if (r.status === 403) {
+        document.getElementById('login-err').style.display = 'block';
+        API_KEY = '';
+        return;
+      }
+      API_KEY = pass;
+      document.getElementById('login-screen').style.display = 'none';
+      document.getElementById('app').style.display = 'block';
+      loadAll();
+    })
+    .catch(() => {
+      document.getElementById('login-err').style.display = 'block';
+      document.getElementById('login-err').textContent = 'Ошибка подключения';
+    });
+}
+
+function loadAll() {
+  loadOrders();
+  loadSettings();
+  loadNotifications();
+  loadBanned();
+  loadProducts();
+}
+
+function showPage(name) {
+  ['orders','products','settings','notifications','banned','chats'].forEach(p => {
+    document.getElementById('page-'+p).style.display = p===name ? 'block' : 'none';
+    document.getElementById('nav-'+p).classList.toggle('active', p===name);
+  });
+  if (name === 'chats') loadChats();
+}
+
+function toast(msg, type='success') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'show ' + type;
+  setTimeout(() => t.className = '', 2500);
+}
+
+function apiGet(path) {
+  return fetch(API + path, {headers:{'x-api-key': API_KEY}}).then(r => r.json());
+}
+
+function apiPost(path, body) {
+  return fetch(API + path, {method:'POST', headers:{'x-api-key': API_KEY, 'Content-Type':'application/json'}, body: JSON.stringify(body)}).then(r => r.json());
+}
+
+function apiPatch(path, body) {
+  return fetch(API + path, {method:'PATCH', headers:{'x-api-key': API_KEY, 'Content-Type':'application/json'}, body: JSON.stringify(body)}).then(r => r.json());
+}
+
+function apiDelete(path) {
+  return fetch(API + path, {method:'DELETE', headers:{'x-api-key': API_KEY}}).then(r => r.json());
+}
+
+/* ORDERS */
+function statusBadge(s) {
+  const map = {new:'badge-new',notified_admin:'badge-notified',done:'badge-done',cancelled:'badge-cancelled'};
+  const label = {new:'Новый',notified_admin:'В работе',done:'Выполнен',cancelled:'Отменён'};
+  return `<span class="badge ${map[s]||'badge-new'}">${label[s]||s}</span>`;
+}
+
+function loadOrders() {
+  apiGet('/api/orders').then(orders => {
+    allOrders = orders;
+    const total = orders.length;
+    const nw = orders.filter(o=>o.status==='new'||o.status==='notified_admin').length;
+    const done = orders.filter(o=>o.status==='done').length;
+    const cancelled = orders.filter(o=>o.status==='cancelled').length;
+    document.getElementById('stat-total').textContent = total;
+    document.getElementById('stat-new').textContent = nw;
+    document.getElementById('stat-done').textContent = done;
+    document.getElementById('stat-cancelled').textContent = cancelled;
+    document.getElementById('orders-sub').textContent = `${total} заказов всего`;
+    renderOrders();
+  });
+}
+
+function filterOrders(status, el) {
+  currentFilter = status;
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  renderOrders();
+}
+
+function searchOrders(q) {
+  renderOrders(q);
+}
+
+function renderOrders(q='') {
+  const search = q || document.getElementById('order-search').value;
+  let orders = allOrders;
+  if (currentFilter !== 'all') orders = orders.filter(o => o.status === currentFilter);
+  if (search) {
+    const s = search.toLowerCase();
+    orders = orders.filter(o =>
+      (o.order_code||'').toLowerCase().includes(s) ||
+      (o.tg_username||'').toLowerCase().includes(s) ||
+      (o.bs_id||'').toLowerCase().includes(s) ||
+      String(o.tg_id||'').includes(s)
+    );
+  }
+  const tbody = document.getElementById('orders-tbody');
+  if (!orders.length) {
+    tbody.innerHTML = '<tr><td colspan="7" class="empty">Заказов не найдено</td></tr>';
+    return;
+  }
+  tbody.innerHTML = orders.map(o => {
+    const user = o.tg_username ? `@${escAdm(o.tg_username)}` : `ID: ${Number(o.tg_id)||0}`;
+    const dt = new Date(o.created_at).toLocaleString('ru', {day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+    return `<tr style="cursor:pointer" onclick="openOrder('${escAdm(o.order_code)}')">
+      <td><code style="color:#ff6a00;font-size:12px">${escAdm(o.order_code)}</code></td>
+      <td style="color:#888;font-size:12px">${dt}</td>
+      <td>${user}</td>
+      <td style="max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;color:#aaa">${escAdm(o.bs_id||'—')}</td>
+      <td style="font-weight:600">${o.total}₽</td>
+      <td>${statusBadge(o.status)}</td>
+      <td><button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();openOrder('${escAdm(o.order_code)}')">Открыть</button></td>
+    </tr>`;
+  }).join('');
+}
+
+function openOrder(code) {
+  const o = allOrders.find(x => x.order_code === code);
+  if (!o) return;
+  currentOrderCode = code;
+  currentOrderTgId = o.tg_id;
+  const dt = new Date(o.created_at).toLocaleString('ru');
+  let items = '—';
+  try { items = JSON.parse(o.items).map(i => `${escAdm(i.name)} x${Number(i.qty)||0}`).join(', '); } catch(e) { items = o.items; }
+  document.getElementById('modal-order-title').textContent = `Заказ ${code}`;
+  document.getElementById('modal-order-content').innerHTML = `
+    <table style="width:100%;font-size:13px;margin-bottom:16px">
+      <tr><td style="color:#888;padding:5px 0">Код</td><td style="font-weight:600;color:#ff6a00">${code}</td></tr>
+      <tr><td style="color:#888;padding:5px 0">Время</td><td>${dt}</td></tr>
+      <tr><td style="color:#888;padding:5px 0">Пользователь</td><td>${o.tg_username ? '@'+escAdm(o.tg_username) : '—'} (${o.tg_id})</td></tr>
+      <tr><td style="color:#888;padding:5px 0">Почта / ID</td><td>${escAdm(o.bs_id)}</td></tr>
+      <tr><td style="color:#888;padding:5px 0">Товары</td><td>${items}</td></tr>
+      <tr><td style="color:#888;padding:5px 0">Сумма</td><td style="font-weight:700;font-size:16px">${o.total}₽</td></tr>
+      <tr><td style="color:#888;padding:5px 0">Статус</td><td>${statusBadge(o.status)}</td></tr>
+    </table>
+    <button class="btn btn-danger btn-sm" onclick="deleteOrder('${escAdm(code)}')">🗑 Удалить заказ</button>
+  `;
+  const isDone = o.status === 'done' || o.status === 'cancelled';
+  document.getElementById('modal-btn-done').style.display = isDone ? 'none' : 'inline-flex';
+  document.getElementById('modal-btn-cancel').style.display = isDone ? 'none' : 'inline-flex';
+  document.getElementById('modal-bg-order') && null;
+  document.getElementById('modal-order').classList.add('open');
+}
+
+function modalOrderDone() {
+  if (!currentOrderCode) return;
+  apiPatch(`/api/orders/${currentOrderCode}/status`, {status:'done'}).then(() => {
+    toast('Заказ выполнен');
+    closeModal('modal-order');
+    loadOrders();
+  });
+}
+
+function modalOrderCancel() {
+  if (!currentOrderCode) return;
+  apiPatch(`/api/orders/${currentOrderCode}/status`, {status:'cancelled'}).then(() => {
+    toast('Заказ отменён', 'error');
+    closeModal('modal-order');
+    loadOrders();
+  });
+}
+
+function modalOrderBan() {
+  if (!currentOrderTgId) return;
+  if (!confirm(`Заблокировать пользователя ${currentOrderTgId}?`)) return;
+  apiPost('/api/admin/ban', {tg_id: currentOrderTgId, reason: 'из карточки заказа'}).then(() => {
+    toast('Пользователь заблокирован', 'error');
+    closeModal('modal-order');
+    loadBanned();
+  });
+}
+
+function deleteOrder(code) {
+  if (!confirm(`Удалить заказ ${code}? Это действие необратимо.`)) return;
+  apiDelete(`/api/admin/orders/${code}`).then(() => {
+    toast('Заказ удалён', 'error');
+    closeModal('modal-order');
+    loadOrders();
+  });
+}
+
+/* PRODUCTS */
+const gameNames = {gems:'BS Гемы',passes:'BS Пропуска',promo:'BS Акции',coc_gems:'CoC Гемы',coc_passes:'CoC Пропуска',coc_promo:'CoC Акции',cr_gems:'CR Гемы',cr_passes:'CR Пропуска',cr_promo:'CR Акции',stars:'⭐ Telegram Stars'};
+const gameGroups = {
+  'Brawl Stars': ['gems','passes','promo'],
+  'Clash of Clans': ['coc_gems','coc_passes','coc_promo'],
+  'Clash Royale': ['cr_gems','cr_passes','cr_promo'],
+  'Telegram Stars': ['stars']
+};
+
+function loadProducts() {
+  apiGet('/api/products').then(products => {
+    const container = document.getElementById('products-container');
+    let html = '';
+    for (const [game, cats] of Object.entries(gameGroups)) {
+      const gameProds = products.filter(p => cats.includes(p.category));
+      if (!gameProds.length) continue;
+      html += `<div class="section" style="margin-bottom:16px">
+        <div class="section-title">${game}</div>`;
+      cats.forEach(cat => {
+        const catProds = gameProds.filter(p => p.category === cat);
+        if (!catProds.length) return;
+        html += `<div style="font-size:11px;color:#888;padding:8px 0 4px;font-weight:600;text-transform:uppercase;letter-spacing:.5px">${gameNames[cat]}</div>`;
+        catProds.forEach(p => {
+          html += `<div class="product-row">
+            <div class="product-name">
+              ${escAdm(p.name)}
+              ${p.badge ? `<span class="badge badge-new" style="margin-left:6px;font-size:10px">${escAdm(p.badge)}</span>` : ''}
+            </div>
+            <input class="price-input" type="number" value="${p.price}" id="price-${p.id}" onkeydown="if(event.key==='Enter')savePrice(${p.id})">
+            <button class="btn btn-primary btn-sm" onclick="savePrice(${p.id})">Сохранить</button>
+          </div>`;
+        });
+      });
+      html += `</div>`;
+    }
+    container.innerHTML = html || '<div class="empty">Товаров нет</div>';
+  });
+}
+
+function savePrice(pid) {
+  const val = parseInt(document.getElementById('price-'+pid).value);
+  if (!val || val <= 0) { toast('Некорректная цена', 'error'); return; }
+  apiPatch(`/api/products/${pid}`, {price: val}).then(() => toast('Цена обновлена'));
+}
+
+/* SETTINGS */
+function loadSettings() {
+  apiGet('/api/maintenance').then(d => {
+    document.getElementById('toggle-maintenance').checked = d.maintenance === '1';
+  });
+  apiGet('/api/snow').then(d => {
+    const v = parseInt(d.snow) || 0;
+    const el = document.getElementById('snow-intensity');
+    el.value = v;
+    el.style.setProperty('--val', v);
+    document.getElementById('snow-val').textContent = v;
+  });
+  apiGet('/api/settings').then(d => {
+    document.getElementById('toggle-coming-soon').checked = d.coming_soon === 'on';
+  });
+  apiGet('/api/banner').then(d => {
+    const b = d.banner || '';
+    document.getElementById('banner-text').value = b;
+    document.getElementById('banner-current').textContent = b ? `Текущий баннер: "${b}"` : 'Баннер не установлен';
+  });
+}
+
+function saveMaintenance(val) {
+  fetch(API + '/api/maintenance?value=' + (val?'1':'0'), {method:'POST', headers:{'x-api-key':API_KEY}})
+    .then(() => toast(val ? 'Тех. перерыв включён' : 'Магазин открыт'));
+}
+
+function updateSnowLabel(v){
+    document.getElementById('snow-val').textContent = v;
+    document.getElementById('snow-intensity').style.setProperty('--val', v);
+  }
+  function saveSnow(val){
+    fetch(API + '/api/snow?value=' + val, {method:'POST', headers:{'x-api-key':API_KEY}})
+      .then(()=>toast(val>0?'❄️ Снег: '+val+'%':'Снег выключен'));
+  }
+
+function saveBanner() {
+  const val = document.getElementById('banner-text').value.trim();
+  fetch(API + '/api/banner?value=' + encodeURIComponent(val), {method:'POST', headers:{'x-api-key':API_KEY}})
+    .then(() => {
+      toast(val ? 'Баннер установлен' : 'Баннер убран');
+      document.getElementById('banner-current').textContent = val ? `Текущий баннер: "${val}"` : 'Баннер не установлен';
+    });
+}
+
+/* NOTIFICATIONS */
+function loadNotifications() {
+  apiGet('/api/admin/notifications').then(d => {
+    document.getElementById('notif-new').checked = d.new_order === '1';
+    document.getElementById('notif-done').checked = d.done === '1';
+    document.getElementById('notif-cancelled').checked = d.cancelled === '1';
+  });
+}
+
+function saveNotifications() {
+  apiPost('/api/admin/notifications', {
+    new_order: document.getElementById('notif-new').checked ? '1' : '0',
+    done: document.getElementById('notif-done').checked ? '1' : '0',
+    cancelled: document.getElementById('notif-cancelled').checked ? '1' : '0',
+  }).then(() => toast('Настройки сохранены'));
+}
+
+/* BANNED */
+function loadBanned() {
+  apiGet('/api/admin/banned').then(list => {
+    document.getElementById('banned-sub').textContent = `${list.length} пользователей в ЧС`;
+    const tbody = document.getElementById('banned-tbody');
+    if (!list.length) {
+      tbody.innerHTML = '<tr><td colspan="4" class="empty">Чёрный список пуст</td></tr>';
+      return;
+    }
+    tbody.innerHTML = list.map(b => {
+      const dt = new Date(b.banned_at||'').toLocaleString('ru', {day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+      return `<tr>
+        <td style="font-weight:600;color:#ff6a00">${b.tg_id}</td>
+        <td style="color:#888;font-size:12px">${escAdm(b.reason||'—')}</td>
+        <td style="color:#888;font-size:12px">${dt}</td>
+        <td><button class="btn btn-success btn-sm" onclick="doUnban(${b.tg_id})">Разбанить</button></td>
+      </tr>`;
+    }).join('');
+  });
+}
+
+function openBanModal() {
+  document.getElementById('ban-tgid').value = '';
+  document.getElementById('ban-reason').value = '';
+  document.getElementById('modal-ban').classList.add('open');
+}
+
+function doBan() {
+  const tgid = parseInt(document.getElementById('ban-tgid').value);
+  const reason = document.getElementById('ban-reason').value.trim();
+  if (!tgid) { toast('Введите TG ID', 'error'); return; }
+  apiPost('/api/admin/ban', {tg_id: tgid, reason}).then(() => {
+    toast('Пользователь заблокирован', 'error');
+    closeModal('modal-ban');
+    loadBanned();
+  });
+}
+
+function doUnban(tgid) {
+  if (!confirm(`Разблокировать ${tgid}?`)) return;
+  apiPost('/api/admin/unban', {tg_id: tgid}).then(() => {
+    toast('Пользователь разблокирован');
+    loadBanned();
+  });
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    document.querySelectorAll('.modal-bg.open').forEach(m => m.classList.remove('open'));
+  }
+});
+
+document.querySelectorAll('.modal-bg').forEach(bg => {
+  bg.addEventListener('click', e => { if (e.target === bg) bg.classList.remove('open'); });
+});
+function saveComingSoon(val) {
+  fetch(API + "/api/settings/coming_soon?value=" + (val?"on":"off"), {method:"POST", headers:{"x-api-key": API_KEY}})
+    .then(() => showToast(val ? "🚀 Coming Soon включён" : "🛍 Магазин открыт"));
+}
+</script>
+
+<!-- CHATS PAGE -->
+<div id="page-chats" class="page" style="display:none;flex-direction:column;position:fixed;top:0;left:220px;right:0;bottom:0;padding:24px;background:#0d0d0d;z-index:10;overflow:hidden">
+  <div class="page-header">
+    <div class="page-title">&#x1F4AC; Чаты поддержки</div>
+    <button class="btn btn-ghost" onclick="loadChats()">&#x21BB; Обновить</button>
+  </div>
+  <div style="display:flex;gap:16px;flex:1;overflow:hidden">
+    <div id="chatsList" style="width:280px;min-width:220px;background:#1a1a1a;border:1px solid #333;border-radius:12px;overflow-y:auto;flex-shrink:0"></div>
+    <div id="chatWindow" style="flex:1;background:#1a1a1a;border:1px solid #333;border-radius:12px;display:flex;flex-direction:column">
+      <div id="chatWindowHeader" style="padding:16px 20px;border-bottom:1px solid #333;font-weight:600;color:#ff6a00">Выберите диалог</div>
+      <div id="chatWindowMessages" style="flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px"></div>
+      <div id="chatWindowInput" style="padding:12px 16px;border-top:1px solid #333;display:none;gap:8px;align-items:center">
+        <input id="adminReplyInput" type="text" placeholder="Ответить клиенту..." maxlength="1000"
+          style="flex:1;background:#242424;border:1px solid #333;border-radius:8px;padding:8px 12px;color:#e8e8e8;font-size:13px;outline:none"
+          onkeydown="if(event.key==='Enter')sendAdminReply()">
+        <button onclick="sendAdminReply()" class="btn btn-primary">Отправить</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+
+<script>
+let currentChatTgId = null;
+let chatPolling = null;
+
+async function loadChats() {
+  const apiKey = API_KEY || '';
+  try {
+    const r = await fetch('/api/support/chats', {headers:{'x-api-key':apiKey}});
+    const chats = await r.json();
+    const box = document.getElementById('chatsList');
+    const totalUnread = chats.reduce((s,c) => s + (c.unread||0), 0);
+    document.getElementById('chatsUnreadBadge').style.display = totalUnread > 0 ? 'inline' : 'none';
+    document.getElementById('chatsUnreadBadge').textContent = totalUnread;
+    if (!chats.length) {
+      box.innerHTML = '<div style="padding:20px;text-align:center;color:#666;font-size:13px">Нет диалогов</div>';
+      return;
+    }
+    box.innerHTML = chats.map(c => `
+      <div onclick="openChat(${c.tg_id},'#${c.tg_id}')" style="padding:14px 16px;border-bottom:1px solid #2a2a2a;cursor:pointer;background:${currentChatTgId==c.tg_id?'#242424':'transparent'};transition:.1s" onmouseover="this.style.background='#242424'" onmouseout="this.style.background='${currentChatTgId==c.tg_id?'#242424':'transparent'}'">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+          <div style="font-weight:600;font-size:13px;color:#e8e8e8">#${c.tg_id}</div>
+          ${c.unread > 0 ? `<span style="background:#ff6a00;color:#fff;font-size:10px;font-weight:900;border-radius:8px;padding:1px 6px">${c.unread}</span>` : ''}
+        </div>
+        <div style="font-size:12px;color:#666;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escAdm(c.last_text||'')}</div>
+      </div>
+    `).join('');
+  } catch(e) {}
+}
+
+async function openChat(tgId, label) {
+  currentChatTgId = tgId;
+  document.getElementById('chatWindowHeader').textContent = 'Диалог с ' + label;
+  document.getElementById('chatWindowInput').style.display = 'flex';
+  if (chatPolling) clearInterval(chatPolling);
+  await loadChatMessages();
+  chatPolling = setInterval(loadChatMessages, 3000);
+  loadChats();
+}
+
+async function loadChatMessages() {
+  if (!currentChatTgId) return;
+  const apiKey = API_KEY || '';
+  try {
+    const r = await fetch('/api/support/chats/' + currentChatTgId, {headers:{'x-api-key':apiKey}});
+    const msgs = await r.json();
+    const box = document.getElementById('chatWindowMessages');
+    const wasAtBottom = box.scrollHeight - box.scrollTop <= box.clientHeight + 50;
+    box.innerHTML = msgs.map(m => {
+      const isUser = m.sender === 'user';
+      const time = m.created_at ? m.created_at.slice(11,16) : '';
+      return `<div style="display:flex;flex-direction:column;align-items:${isUser?'flex-start':'flex-end'}">
+        <div style="max-width:70%;background:${isUser?'#2a2a2a':'#ff6a00'};color:#fff;border-radius:10px;padding:8px 12px;font-size:13px">${escAdm(m.text)}</div>
+        <div style="font-size:11px;color:#555;margin-top:2px">${isUser?'Клиент':'Вы'} · ${time}</div>
+      </div>`;
+    }).join('');
+    if (wasAtBottom) box.scrollTop = box.scrollHeight;
+  } catch(e) {}
+}
+
+async function sendAdminReply() {
+  const apiKey = API_KEY || '';
+  const input = document.getElementById('adminReplyInput');
+  const text = input.value.trim();
+  if (!text || !currentChatTgId) return;
+  input.value = '';
+  try {
+    await fetch('/api/support/reply', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json','x-api-key':apiKey},
+      body: JSON.stringify({tg_id: currentChatTgId, text})
+    });
+    loadChatMessages();
+  } catch(e) {}
+}
+
+function escAdm(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g,'&amp;')
+    .replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;')
+    .replace(/'/g,'&#39;')
+    .replace(/`/g,'&#96;');
+}
+
+// Обновляем бейдж каждые 30 сек
+setInterval(() => { if(document.getElementById('page-chats').style.display!='none') loadChats(); else {
+  const apiKey = localStorage.getItem('adminKey') || '';
+  fetch('/api/support/chats',{headers:{'x-api-key':API_KEY||''}}).then(r=>r.json()).then(chats=>{
+    const u = chats.reduce((s,c)=>s+(c.unread||0),0);
+    document.getElementById('chatsUnreadBadge').style.display = u>0?'inline':'none';
+    document.getElementById('chatsUnreadBadge').textContent = u;
+  }).catch(()=>{});
+}}, 30000);
+
+function toggleSidebar(force) {
+  const sb = document.querySelector('.sidebar');
+  const bd = document.querySelector('.sidebar-backdrop');
+  const open = (force === undefined) ? !sb.classList.contains('open') : force;
+  sb.classList.toggle('open', open);
+  bd.classList.toggle('open', open);
+}
+// auto-close sidebar when a nav item is clicked on mobile
+document.addEventListener('click', e => {
+  if (window.innerWidth > 860) return;
+  if (e.target.closest('.nav-item')) toggleSidebar(false);
+});
+</script>
+
+</body>
+</html>

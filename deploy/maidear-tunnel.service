@@ -1,0 +1,14 @@
+[Unit]
+Description=SOCKS5 tunnel maidear->murogems for Telegram API
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+Environment=AUTOSSH_GATETIME=0
+ExecStart=/usr/bin/autossh -M 0 -N -D 127.0.0.1:1080   -o ServerAliveInterval=30 -o ServerAliveCountMax=3   -o ExitOnForwardFailure=yes -o StrictHostKeyChecking=no   -i /root/.ssh/id_ed25519 root@89.23.116.210
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,70 @@
+<!DOCTYPE html><html lang="ru"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0a0a0a">
+<title>Политика конфиденциальности — MaidearShop</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,'Inter',system-ui,sans-serif;
+    background:#0a0a0a;color:#e8e8e8;line-height:1.65;
+    max-width:760px;margin:0 auto;padding:28px 20px 60px;font-size:15px}
+  .back{display:inline-flex;align-items:center;gap:6px;color:#7ee787;
+    text-decoration:none;font-size:14px;margin-bottom:24px}
+  h1{font-size:24px;font-weight:800;letter-spacing:-0.02em;margin-bottom:6px}
+  .upd{color:#6b6b6b;font-size:13px;margin-bottom:26px}
+  h2{font-size:17px;font-weight:700;margin:26px 0 8px;color:#fff}
+  p{margin:7px 0;color:#bfbfbf}
+  ul{margin:7px 0 7px 20px;color:#bfbfbf}
+  li{margin:4px 0}
+  a{color:#7ee787}
+  .box{background:#141414;border:1px solid #262626;border-radius:12px;padding:16px;margin-top:14px}
+</style></head><body>
+<a class="back" href="/">← На главную</a>
+<h1>Политика конфиденциальности</h1>
+<div class="upd">Действует с 19.05.2026</div>
+
+<p>Настоящая Политика описывает, какие данные обрабатывает сервис «MaidearShop» (Telegram Mini App <a href="https://t.me/maidear_bot">@maidear_bot</a>, сайт maidear.shop) и как они используются.</p>
+
+<h2>1. Какие данные мы обрабатываем</h2>
+<ul>
+  <li>Telegram ID, имя пользователя и username — получаем автоматически при входе через Telegram;</li>
+  <li>идентификатор игрового аккаунта или e-mail Supercell ID, @username получателя — вводите вы при оформлении заказа;</li>
+  <li>история заказов, баланс, использованные промокоды, реферальные связи;</li>
+  <li>сообщения, которые вы отправляете в поддержку.</li>
+</ul>
+<p>Мы <b>не запрашиваем</b> пароли от игровых аккаунтов и не храним платёжные данные карт — оплата проходит на стороне платёжного провайдера.</p>
+
+<h2>2. Цели обработки</h2>
+<ul>
+  <li>выполнение и доставка заказа;</li>
+  <li>начисление бонусов, работа реферальной программы и промокодов;</li>
+  <li>поддержка и разрешение спорных ситуаций;</li>
+  <li>предотвращение мошенничества и злоупотреблений.</li>
+</ul>
+
+<h2>3. Передача третьим лицам</h2>
+<p>Данные передаются только в объёме, необходимом для оказания услуги: платёжному провайдеру для проведения оплаты. Мы не продаём и не передаём ваши данные в рекламных целях.</p>
+
+<h2>4. Хранение и защита</h2>
+<p>Данные хранятся на защищённом сервере, доступ ограничен. Срок хранения — пока действует ваш аккаунт и в течение разумного срока для разрешения возможных споров.</p>
+
+<h2>5. Ваши права</h2>
+<p>Вы можете запросить удаление своих данных или информацию об их обработке, написав в поддержку. Аккаунт и история заказов будут удалены, за исключением данных, которые мы обязаны хранить по закону.</p>
+
+<h2>6. Cookies и аналитика</h2>
+<p>Mini App не использует рекламные трекеры. Технически необходимые данные сессии Telegram используются только для авторизации.</p>
+
+<h2>7. Изменения</h2>
+<p>Политика может обновляться. Актуальная версия всегда доступна по этому адресу.</p>
+
+<div class="box" id="contactBox">
+  <b>Контакт по вопросам конфиденциальности</b>
+  <p id="supportContact">поддержка указана в приложении</p>
+</div>
+
+<script>
+fetch('/api/support-contact').then(r=>r.json()).then(d=>{
+  if(d&&d.contact){document.getElementById('supportContact').textContent=d.contact;}
+}).catch(()=>{});
+</script>
+</body></html>

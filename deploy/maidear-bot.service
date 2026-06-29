@@ -1,0 +1,13 @@
+[Unit]
+Description=MaiDear Telegram Bot
+After=network.target maidear-shop.service
+
+[Service]
+WorkingDirectory=/root/maidear-shop
+EnvironmentFile=/root/maidear-shop/.env
+ExecStart=/root/maidear-shop/venv/bin/python3 bot.py
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

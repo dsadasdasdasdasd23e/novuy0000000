@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Оплата прошла — MaiDear</title>
+<style>
+  :root{--bg:#0a0a0a;--fg:#fff;--fg2:#aaa;--accent:#7ee787;--card:#141414;--border:#2a2a2a}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--fg);font-family:-apple-system,BlinkMacSystemFont,"Inter","SF Pro",system-ui,sans-serif;min-height:100vh}
+  .wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+  .card{max-width:420px;width:100%;background:var(--card);border:1px solid var(--border);border-radius:20px;padding:32px 24px;text-align:center}
+  .check{width:84px;height:84px;border-radius:50%;background:rgba(126,231,135,.12);display:flex;align-items:center;justify-content:center;margin:0 auto 20px;border:2px solid var(--accent)}
+  .check svg{width:44px;height:44px;stroke:var(--accent);stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round}
+  h1{font-size:24px;margin:0 0 10px;font-weight:700}
+  p{color:var(--fg2);font-size:15px;line-height:1.5;margin:0 0 24px}
+  .btn{display:block;width:100%;background:var(--accent);color:#0a0a0a;font-size:17px;font-weight:700;padding:16px 20px;border-radius:14px;text-decoration:none;border:none;cursor:pointer;transition:transform .1s;margin-bottom:10px}
+  .btn:active{transform:scale(.98)}
+  .btn-secondary{background:transparent;color:var(--fg2);border:1px solid var(--border);font-weight:500;font-size:14px}
+  .countdown{font-size:12px;color:var(--fg2);margin-top:16px}
+  .countdown b{color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <div class="check"><svg viewBox="0 0 24 24"><polyline points="4 12.5 10 18.5 20 6.5"></polyline></svg></div>
+    <h1>Оплата прошла</h1>
+    <p>Подтверждение придёт в Telegram-бот.<br>Гемы зачислим в течение <b style="color:var(--accent)">10–15 минут</b>.</p>
+    <a class="btn" href="https://t.me/maidear_bot" id="goBot">Открыть бота @maidear_bot</a>
+    <a class="btn btn-secondary" href="https://maidear.shop/">Вернуться в магазин</a>
+    <div class="countdown">Автоматический переход в бот через <b id="cd">5</b> сек…</div>
+  </div>
+</div>
+<script>
+  // Try deep-link first (works inside Telegram in-app browser), fall back to web link
+  var n = 5;
+  var cd = document.getElementById('cd');
+  var timer = setInterval(function(){
+    n--;
+    if (n <= 0) {
+      clearInterval(timer);
+      window.location.href = 'tg://resolve?domain=maidear_bot';
+      setTimeout(function(){ window.location.href = 'https://t.me/maidear_bot'; }, 800);
+      return;
+    }
+    cd.textContent = n;
+  }, 1000);
+  document.getElementById('goBot').addEventListener('click', function(){ clearInterval(timer); });
+</script>
+</body>
+</html>
