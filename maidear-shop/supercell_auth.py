@@ -6,14 +6,18 @@ from playwright.async_api import async_playwright
 logger = logging.getLogger(__name__)
 
 # SOCKS5 proxy on Amsterdam VPS, routes through SiriusVPN WireGuard
-SOCKS_PROXY = {"server": "socks5://72.56.110.93:1081"}
+HTTP_PROXY = {"server": "http://193.43.249.245:8000"}
 
 async def send_supercell_code(email: str) -> dict:
     try:
         async with async_playwright() as p:
             browser = await p.chromium.launch(
                 headless=False,
-                proxy=SOCKS_PROXY,
+                HTTP_PROXY={
+                    "server": "http://193.43.249.245:8000",
+                    "username": "3XtczF",
+                    "password": "dyYfR5"
+                },
                 args=["--no-sandbox", "--disable-setuid-sandbox"]
             )
             context = await browser.new_context(

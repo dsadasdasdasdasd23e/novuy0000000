@@ -1730,8 +1730,23 @@ async def cmd_mystatus(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
 if __name__ == "__main__":
     from telegram.request import HTTPXRequest
-    _proxy = os.getenv("TELEGRAM_PROXY", "").strip() or None
-    app = ApplicationBuilder().token(BOT_TOKEN).request(HTTPXRequest(proxy=_proxy)).get_updates_request(HTTPXRequest(proxy=_proxy)).build()
+    from telegram.request import HTTPXRequest
+    from telegram.ext import ApplicationBuilder
+    from core.proxy import get_proxy
+
+    proxy = get_proxy()
+
+    request = HTTPXRequest(
+        proxy_url=proxy if proxy else None
+    )
+
+    app = (
+        ApplicationBuilder()
+        .token(BOT_TOKEN)
+        .request(request)
+        .build()
+    )
+
     app.add_handler(CommandHandler("start", start))
     # /help removed by user request
     app.add_handler(CallbackQueryHandler(handle_callback))

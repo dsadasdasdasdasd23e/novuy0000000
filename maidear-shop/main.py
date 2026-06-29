@@ -591,7 +591,13 @@ async def balance_topup(body: TopupRequest):
                 }
             )
         resp = r.json()
-        payment_url = resp.get("redirect")
+        payment_url = (
+                resp.get("redirect")
+                or resp.get("redirect_url")
+                or resp.get("payment_url")
+                or (resp.get("data") or {}).get("redirect")
+                or (resp.get("data") or {}).get("url")
+        )
         transaction_id = resp.get("transactionId")
         logger.info(f"Balance topup payment created: tg_id={tg_id} amount={body.amount} tx={transaction_id}")
     except Exception as e:
